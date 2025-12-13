@@ -1,0 +1,50 @@
+﻿@page "/leasing-calculator"
+@using Financial_Calculator_CSCB532.Classes
+<h3>Лизингов калкулатор</h3>
+<EditForm Model="_leasingInputModel" OnValidSubmit="OnValidSubmit">
+    <DataAnnotationsValidator/>
+    <ValidationSummary/>
+
+    <label class="form-label">Цена на стоката с ДДС</label>
+    <InputNumber class="form-control" TValue="int" @bind-Value="_leasingInputModel.StockPriceWithVat"></InputNumber>
+
+    <label class="form-label">Първоначална вноска</label>
+    <InputNumber class="form-control" TValue="int" @bind-Value="_leasingInputModel.InitialPayment"></InputNumber>
+
+    <label class="form-label">Срок на лизинга в месеци</label>
+    <InputNumber class="form-control" TValue="int"
+                 @bind-Value="_leasingInputModel.LeasingPeriodInMonths"></InputNumber>
+
+    <label class="form-label">Месечна вноска</label>
+    <InputNumber class="form-control" TValue="int" @bind-Value="_leasingInputModel.MonthlyPayment"></InputNumber>
+    
+    <label class="form-label">Първоначална такса за обработка</label>
+    <div class="input-group mb-3">
+        <InputNumber class="form-control" TValue="int"
+                     @bind-Value="_leasingInputModel.InitialProcessingFee"></InputNumber>
+        
+        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                aria-expanded="false">Dropdown
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Leva</a></li>
+            <li><a class="dropdown-item" href="#">Percent</a></li>
+            <li><a class="dropdown-item" href="#">Something else here</a></li>
+        </ul>
+    </div>
+
+
+    <input type="submit" value="Изчисли" class="btn btn-primary"/>
+</EditForm>
+
+
+
+
+@code {
+    private LeasingInputModel _leasingInputModel = new LeasingInputModel();
+    private bool isValid;
+    private decimal Total { get; set; }
+    private void CalculateLeasing() {}
+    private void OnValidSubmit(EditContext obj) {}
+
+}
