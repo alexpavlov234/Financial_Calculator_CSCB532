@@ -1,0 +1,139 @@
+﻿@page "/credit-calculator"
+<h2>Кредитен калкулатор</h2>
+<h7>Пресметнете месечни вноски и ГПР (годишен процент на разходите)</h7>
+<hr>
+<div class="row mb-3">
+    <div class="col">
+        <label for="loanAmount">Размер на кредита*</label>
+        <input id="loanAmount" type="number" class="form-control" />
+    </div>
+    <div class="col">
+        <label for="period">Срок (месеци)*</label>
+        <input id="period" type="number" class="form-control" />
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col">
+        <label for="interest">Лихва (%)*</label>
+        <input id="interest" type="number" class="form-control" />
+    </div>
+    <div class="col">
+        <select id="pickOption" class="form-select">
+        <option value="default" selected>Изберете</option>
+        <option value="annu">Анюитетни вноски</option>
+        <option value="redu">Намаляващи вноски</option>
+    </select>
+    </div>
+</div>
+
+<h7>Промоционален период (месеци)</h7>
+<hr>
+<div class="row mb-3">
+    <div class="col">
+        <label for="discountPeriod">Промоционален период (месеци):</label>
+        <input id="discountPeriod" type="number" class="form-control" />
+    </div>
+    <div class="col">
+        <label for="discountInterest">Промоционална лихва (%):</label>
+        <input id="discountInterest" type="number" class="form-control" />
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col">
+        <label for="gratisPeriod">Гратисен период (месеци):</label>
+        <input id="gratisPeriod" type="number" class="form-control" />
+    </div>
+</div>
+<h7>Такси</h7>
+<hr>
+<h7>Първоначални такси</h7>
+<div class="row mb-3">
+    <div class="col">
+        <label for="applicationTax">Такса кандидатстване:</label>
+        <div class="input-group">
+            <input id="applicationTax" type="number" class="form-control" />
+            <select id="applicationTaxSelect" class="form-select" style="max-width: 5rem;">
+                <option value="currency">валута</option>
+                <option value="percent">%</option>
+            </select>
+        </div>
+    </div>
+    <div class="col">
+        <label for="taxForProcessing">Такса обработка:</label>
+        <div class="input-group">
+            <input id="taxForProcessing" type="number" class="form-control" />
+            <select id="taxForProcessingSelect" class="form-select" style="max-width: 5rem;">
+                <option value="currency">валута</option>
+                <option value="percent">%</option>
+            </select>
+        </div>
+    </div>
+</div>
+<div class="row mb-3">
+<div class="col">
+    <label for="otherTaxes">Други такси:</label>
+    <div class="input-group">
+        <input id="otherTaxes" type="number" class="form-control" />
+        <select id="otherTaxesSelect" class="form-select" style="max-width: 5rem;">
+            <option value="currency">валута</option>
+            <option value="percent">%</option>
+        </select>
+    </div>
+</div>
+</div>
+
+<h7>Годишни такси</h7>
+<div class="row mb-3">
+    <div class="col">
+        <label for="yearlyManagementTax">Годишна такса управление:</label>
+        <div class="input-group">
+            <input id="yearlyManagementTax" type="number" class="form-control" />
+            <select id="yearlyManagementTaxSelect" class="form-select" style="max-width: 5rem;">
+                <option value="currency">валута</option>
+                <option value="percent">%</option>
+            </select>
+        </div>
+    </div>
+    <div class="col">
+        <label for="otherYearlyTaxes">Други годишни такси:</label>
+        <div class="input-group">
+            <input id="otherYearlyTaxes" type="number" class="form-control" />
+            <select id="otherYearlyTaxesSelect" class="form-select" style="max-width: 5rem;">
+                <option value="currency">валута</option>
+                <option value="percent">%</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<h7>Месечни такси</h7>
+<div class="row mb-3">
+    <div class="col">
+        <label for="monthlyManagementTax">Месечна такса управление:</label>
+        <div class="input-group">
+            <input id="monthlyManagementTax" type="number" class="form-control" />
+            <select id="monthlyManagementTaxSelect" class="form-select" style="max-width: 5rem;">
+                <option value="currency">валута</option>
+                <option value="percent">%</option>
+            </select>
+        </div>
+    </div>
+    <div class="col">
+        <label for="otherMonthlyTaxes">Други месечни такси:</label>
+        <div class="input-group">
+            <input id="otherMonthlyTaxes" type="number" class="form-control" />
+            <select id="otherMonthlyTaxesSelect" class="form-select" style="max-width: 5rem;">
+                <option value="currency">валута</option>
+                <option value="percent">%</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<p>*Задължителни полета</p>
+
+<button type="button" class="btn btn-primary">
+    Изчисли
+</button>
+
+
