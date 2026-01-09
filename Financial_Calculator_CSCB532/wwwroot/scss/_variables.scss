@@ -1,88 +1,62 @@
-﻿$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-$font-family-base: $font-family-sans-serif;
-$font-size-base: 1rem; // 16px
-$line-height-base: 1.5;
+﻿// 1. ШРИФТОВЕ
+// Добавяме Roboto Mono за числата, за да са подравнени перфектно в таблиците
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "Roboto Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-$body-bg: #ffffff;
-$body-color: #212529;
+$font-family-base: $font-family-sans-serif;
+$font-family-code: $font-family-monospace; // Bootstrap използва тази променлива за code блокове
+
+$font-size-base: 1rem;
+$line-height-base: 1.6; // Малко повече въздух между редовете
+
+// 2. ЦВЕТОВЕ
+$body-bg: #f4f6f8; // Светлосив фон, професионален стандарт за финансови дашборди
+$body-color: #2c3e50; // Тъмносиньо-сиво за текста (по-меко от чисто черно)
 $muted: #6c757d;
 
-// Core theme colors (Bootstrap-like)
-$primary: #0d6efd;
-$secondary: #6c757d;
-$success: #198754;
-$info: #0dcaf0;
-$warning: #ffc107;
-$danger: #dc3545;
-$light: #f8f9fa;
-$dark: #212529;
+// Тематични цветове
+$primary: #1b6ec2;    // Основен "банков" син цвят (Bank Blue)
+$secondary: #64748b;  // Slate gray - модерен сив цвят
+$success: #10b981;    // По-ярко зелено за положителни резултати
+$info: #0ea5e9;
+$warning: #f59e0b;
+$danger: #ef4444;     // Ярко червено за задължения/грешки
+$light: #ffffff;
+$dark: #0f172a;
 
-// Financial app specific colors
+// Специфични финансови цветове
 $financial-positive: $success;
 $financial-negative: $danger;
 $financial-neutral: $secondary;
-$currency-color: #0b5f6b; // accent for currency values
-$highlight: #ffea00; // subtle highlight for key figures
+$currency-color: $dark;
 
-// Spacing scale
-$spacer: 1rem;
-$spacers: (
-        0: 0,
-        1: ($spacer * .25),
-        2: ($spacer * .5),
-        3: $spacer,
-        4: ($spacer * 1.5),
-        5: ($spacer * 3)
-);
-
-// Border & shapes
+// 3. РАЗМЕРИ И РАДИУСИ (Card Design)
 $border-width: 1px;
-$border-color: rgba(0,0,0,.125);
-$border-radius: .375rem;
-$card-border-radius: .5rem;
+$border-color: #e2e8f0; // Много светъл бордер
+$border-radius: 0.5rem;      // 8px - стандартни бутони
+$border-radius-lg: 0.75rem;  // 12px - за картите (Cards)
+$border-radius-sm: 0.25rem;
 
-// Buttons
-$btn-padding-y: .5rem;
-$btn-padding-x: 1rem;
-$btn-font-weight: 600;
+// 4. БУТОНИ И ПОЛЕТА
+$btn-padding-y: .6rem;      // Малко по-високи бутони
+$btn-padding-x: 1.2rem;
+$btn-font-weight: 500;
 $btn-border-radius: $border-radius;
 
-// Form controls
-$input-height: 2.25rem;
-$input-padding-y: .375rem;
-$input-padding-x: .75rem;
+// Input полета
+$input-bg: #ffffff;
+$input-disabled-bg: #f1f5f9;
+$input-border-color: #cbd5e1;
+$input-focus-border-color: lighten($primary, 10%);
+$input-focus-box-shadow: 0 0 0 0.25rem rgba($primary, .15); // По-мека сянка при фокус
 
-// Shadows
-$box-shadow-sm: 0 .125rem .25rem rgba(0,0,0,.075);
-$box-shadow: 0 .5rem 1rem rgba(0,0,0,.125);
+// 5. СЕНКИ (За дълбочина)
+$box-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$box-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
-// Grid / breakpoints
-$grid-breakpoints: (
-        xs: 0,
-        sm: 576px,
-        md: 768px,
-        lg: 992px,
-        xl: 1200px,
-        xxl: 1400px
-);
-
-$container-max-widths: (
-        sm: 540px,
-        md: 720px,
-        lg: 960px,
-        xl: 1140px,
-        xxl: 1320px
-);
-
-// Utility sizes for charts/tables
-$chart-height-default: 240px;
-$table-row-height: 48px;
-
-// Accessibility helpers
-$link-color: $primary;
-$link-hover-color: darken($primary, 7%);
-
-// Currency & number display
-$currency-symbol: "$";
-$currency-positive-color: $financial-positive;
-$currency-negative-color: $financial-negative;
+// Card настройки (Bootstrap променливи за карти)
+$card-border-radius: $border-radius-lg;
+$card-border-width: 0; // Премахваме бордера, ще разчитаме на сянка
+$card-box-shadow: $box-shadow;
+$card-cap-bg: #ffffff; // Бял хедър на картите
