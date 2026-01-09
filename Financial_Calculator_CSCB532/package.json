@@ -11,8 +11,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "bootstrap": "^5.3.8",
-    "material-symbols": "^0.40.2"
+    "bootstrap": "^5.3.8"
   },
   "devDependencies": {
     "sass": "^1.97.2"
