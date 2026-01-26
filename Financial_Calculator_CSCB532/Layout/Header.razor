@@ -1,0 +1,62 @@
+﻿@using Microsoft.AspNetCore.Components.Routing
+
+<header>
+    <nav class="navbar navbar-expand-md navbar-dark bg-dark shadow-sm py-2">
+        <div class="container-fluid px-3 px-lg-4">
+            
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="">
+                <span class="material-symbols-rounded text-white fs-2">calculate</span>
+                <span class="text-white">FinCalc</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" @onclick="ToggleNavMenu" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="@NavMenuCssClass navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav gap-2 gap-md-3 mt-3 mt-md-0">
+                    
+                    <li class="nav-item">
+                        <NavLink class="nav-link d-flex align-items-center gap-1 px-3 py-2 rounded" href="" Match="NavLinkMatch.All">
+                            <span class="material-symbols-rounded">home</span>
+                            <span>Начало</span>
+                        </NavLink>
+                    </li>
+
+                    <li class="nav-item">
+                        <NavLink class="nav-link d-flex align-items-center gap-1 px-3 py-2 rounded" href="refinance_calculator">
+                            <span class="material-symbols-rounded">currency_exchange</span>
+                            <span>Рефинансиране</span>
+                        </NavLink>
+                    </li>
+
+                    <li class="nav-item">
+                        <NavLink class="nav-link d-flex align-items-center gap-1 px-3 py-2 rounded" href="leasing-calculator">
+                            <span class="material-symbols-rounded">directions_car</span>
+                            <span>Лизинг</span>
+                        </NavLink>
+                    </li>
+
+                    <li class="nav-item">
+                        <NavLink class="nav-link d-flex align-items-center gap-1 px-3 py-2 rounded" href="credit-calculator">
+                            <span class="material-symbols-rounded">credit_card</span>
+                            <span>Кредити</span>
+                        </NavLink>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+}
