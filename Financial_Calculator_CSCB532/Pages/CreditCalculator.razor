@@ -138,11 +138,9 @@
 </div>
 
 <p class="text-muted mb-3">*Задължителни полета</p>
-
 <button class="btn btn-primary" @onclick="Calculate">
     Изчисли
 </button>
-
 @if (Results != null)
 {
     <hr>
@@ -217,8 +215,7 @@
 
         Results = Model.PaymentType == "redu"
             ? engine.CalculateReducing()
-            : engine.CalculateFull();   // ТОВА е твоят стар, вече работещ метод
-
+            : engine.CalculateFull(); 
         StateHasChanged();
     }
     
@@ -283,7 +280,6 @@
     public class CreditCalculatorEngine
 {
     private readonly CalculatorModel _model;
-
     public CreditCalculatorEngine(CalculatorModel model) => _model = model;
 
     public CalculationResult CalculateFull()
@@ -296,7 +292,6 @@
     decimal balance = _model.LoanAmount;
     decimal promoRate = _model.DiscountInterest / 100m / 12m;
     decimal normalRate = _model.InterestRate / 100m / 12m;
-    
     decimal promoPMT = (_model.DiscountPeriod > 0) ? 
         PMT(_model.LoanAmount, promoRate, _model.Period) :  
         PMT(_model.LoanAmount, normalRate, _model.Period);
@@ -318,7 +313,6 @@
             int remaining = _model.Period - i + 1;
             currentPMT = PMT(balance, normalRate, remaining); 
         }
-        
         decimal currentRate = (i <= _model.DiscountPeriod) ? promoRate : normalRate;
         decimal interest = Math.Round(balance * currentRate, 2);
         
@@ -337,10 +331,8 @@
             principal = Math.Round(currentPMT - interest, 2);
             principal = Math.Max(principal, 0m);
         }
-        
         decimal totalPayment = Math.Round(interest + principal, 2);
         decimal cashFlow = -(interest + principal + totalFees);
-        
         decimal prevBalance = balance;
         balance -= principal;
         balance = Math.Round(Math.Max(balance, 0m), 2);
@@ -358,10 +350,9 @@
             Fees = totalFees, Balance = prevBalance, CashFlow = cashFlow
         });
     }
-    
     result.Schedule = schedule;
     result.MonthlyPayment = Math.Round(currentPMT, 2);
-    result.TotalAmount = Math.Round(schedule.Skip(1).Sum(r => r.TotalPayment + r.Fees), 2);
+    result.TotalAmount = Math.Round(schedule.Skip(1).Sum(r => r.TotalPayment + r.Fees), 10);
     result.APR = CalculateAPR(schedule);
     return result;
 }
@@ -377,7 +368,6 @@ public CalculationResult CalculateReducing()
 
     decimal promoRate = _model.DiscountInterest / 100m / 12m;
     decimal normalRate = _model.InterestRate / 100m / 12m;
-
     decimal fixedPrincipal = Math.Round(_model.LoanAmount / _model.Period, 2);
 
     schedule.Add(new ScheduleRow
@@ -454,13 +444,12 @@ public CalculationResult CalculateReducing()
     }
 
     result.Schedule = schedule;
-    result.MonthlyPayment = Math.Round(schedule.First(r => r.Period == 1).TotalPayment, 2);
-    result.TotalAmount = Math.Round(schedule.Skip(1).Sum(r => r.TotalPayment + r.Fees), 2);
+    result.MonthlyPayment = Math.Round(schedule.First(r => r.Period == 1).TotalPayment, 10);
+    result.TotalAmount = Math.Round(schedule.Skip(1).Sum(r => r.TotalPayment + r.Fees), 10);
     result.APR = CalculateAPR(schedule);
 
     return result;
 }
-
 
     private decimal CalculateInitialFees()
     {
@@ -476,8 +465,7 @@ public CalculationResult CalculateReducing()
         fees += GetFeeAmount(_model.OtherMonthlyTax, _model.OtherMonthlyTaxType, balance);
         return Math.Round(fees, 2);
     }
-
-
+    
     private decimal GetFeeAmount(decimal amount, string type, decimal baseAmount)
     {
         if (type == "percent") 
@@ -485,31 +473,66 @@ public CalculationResult CalculateReducing()
         else
             return Math.Round(amount, 2);  
     }
-
-
+    
     private static decimal PMT(decimal pv, decimal rate, int nper)
     {
         if (rate == 0m) return pv / nper;
-    
         decimal r = 1m + rate;
         decimal power = 1m;
-    
+        
         for (int i = 0; i < nper; i++)
         {
             power *= r;
             if (power > decimal.MaxValue / r) 
                 return pv * rate * decimal.MaxValue / (decimal.MaxValue - 1m);
         }
-    
         return pv * rate * power / (power - 1m);
     }
-
+    
     private decimal CalculateAPR(List<ScheduleRow> schedule)
     {
-        decimal totalFees = schedule.Sum(r => r.Fees);
-        decimal avgAnnualFees = (totalFees / schedule.Count(s => s.Period > 0)) * 12m;
-        return Math.Round(_model.InterestRate + (avgAnnualFees / _model.LoanAmount * 100m), 2);
+        var cashflows = new List<decimal> { _model.LoanAmount };
+        foreach (var row in schedule.Skip(1))
+            cashflows.Add( -(row.TotalPayment + row.Fees) );
+    
+        decimal monthlyIRR = IRR(cashflows);
+        
+        double monthlyIRRD = (double)monthlyIRR;
+        double annualFactor = Math.Pow(1 + monthlyIRRD, 12);
+        decimal annualAPR = ((decimal)annualFactor - 1m) * 100m;
+    
+        return Math.Round(annualAPR, 4);
+    }
+
+    private static decimal IRR(List<decimal> cashflows, decimal guess = 0.01m, int maxIter = 100, decimal tol = 0.000001m)
+    {
+        decimal rate = guess;
+        for (int i = 0; i < maxIter; i++)
+        {
+            decimal npv = NPV(rate, cashflows);
+            if (Math.Abs(npv) < tol) break;
+            decimal npvDeriv = NPVDerivative(rate, cashflows);
+            if (Math.Abs(npvDeriv) < tol) break;
+            rate -= npv / npvDeriv;
+            if (rate < -0.99m) rate = guess;
+        }
+        return rate;
+    }
+
+    private static decimal NPV(decimal rate, List<decimal> cashflows)
+    {
+        decimal npv = 0m;
+        for (int t = 0; t < cashflows.Count; t++)
+            npv += cashflows[t] / (decimal)Math.Pow(1 + (double)rate, t);
+        return npv;
+    }
+
+    private static decimal NPVDerivative(decimal rate, List<decimal> cashflows)
+    {
+        decimal deriv = 0m;
+        for (int t = 1; t < cashflows.Count; t++)
+            deriv -= cashflows[t] * t / (decimal)Math.Pow(1 + (double)rate, t + 1);
+        return deriv;
     }
 }
-
 }
