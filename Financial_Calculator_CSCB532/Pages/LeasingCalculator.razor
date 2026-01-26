@@ -50,7 +50,7 @@
 
 </EditForm>
 
-@if (_apr != 0)
+@if (_apr != null)
 {
     <table class="table table-bordered">
         <tr>
@@ -72,7 +72,7 @@
 
 @code {
     private LeasingInputModel _leasingInputModel = new LeasingInputModel();
-    double _apr = 0;
+    double? _apr = null;
     double _totalPaidWithTaxes = 0;
     double _taxes = 0;
 
@@ -83,54 +83,85 @@
 
     /// <summary>
     /// Метод за изчисляване на ГПР, общо изплатеното от клиента с таксите и самите такси
+    /// Формулата е: Общо усвоени суми за всеки месец = Такси + Първоначална вноска + Общо погасени суми за всеки месец
     /// </summary>
     private void Calculate()
     {
+
         // В формулата на ГПР това е сумата на всички суми, които банката отпуска
         // TODO: Да се провери дали да се изважда първоначалната вноска
         // Тъй като тук кредита се отпуска наведнъж, а не на периоди няма нужда от сумиране чрез цикъл
         double presentValueОfDrawdowns = _leasingInputModel.StockPriceWithVat;
-        
+
         // В формулата на ГПР това е сумата на всички плащания, които клиента прави към банката
+        // Такси + Първоначална вноска + Общо погасени суми за всеки месец
         double presentValueOfRepayments = 0;
         double APR = 0;
+        _taxes = 0;
+        _totalPaidWithTaxes = 0;
         
-        // Ако има първоначална такса, изчисляваме колко общо такси са платени, колко общо е платено и добавяме таксите към дясната страна на уравнението
+        // Ако има първоначална такса, изчисляваме колко общо такси са платени
         if (_leasingInputModel.InitialProcessingFee > 0)
         {
             switch (_leasingInputModel.InitialProcessingFeeUnit)
             {
                 case Unit.Leva:
                     _taxes = _leasingInputModel.InitialProcessingFee;
-                    presentValueOfRepayments += _taxes;
-                    _totalPaidWithTaxes = _leasingInputModel.MonthlyPayment * _leasingInputModel.LeasingPeriodInMonths + _leasingInputModel.InitialPayment + _taxes;
                     break;
                 case Unit.Percent:
                     _taxes = _leasingInputModel.StockPriceWithVat * (_leasingInputModel.InitialProcessingFee / 100.00);
-                    presentValueOfRepayments += _taxes;
-                    _totalPaidWithTaxes = _leasingInputModel.MonthlyPayment * _leasingInputModel.LeasingPeriodInMonths + _leasingInputModel.InitialPayment + _taxes;
-                    break;
-                default:
                     break;
             }
         }
-        
-        // Изчисляваме сумата за дясната страна, докато не намерим точно ГПР. 
-        // TODO: Това е бавно трябва да се оптимизира
-        while (Math.Abs(presentValueОfDrawdowns - presentValueOfRepayments) > 0.01)
-        {
-            presentValueOfRepayments = 0;
-            presentValueOfRepayments += _taxes + _leasingInputModel.InitialPayment;
-            APR += 0.00001;
 
-            for (int i = 1; i <= _leasingInputModel.LeasingPeriodInMonths; i++)
+        // Изчисляваме колко общо е платено - Такси + Първоначална вноска + Общо погасени суми за всеки месец
+        _totalPaidWithTaxes = _leasingInputModel.MonthlyPayment * _leasingInputModel.LeasingPeriodInMonths + _leasingInputModel.InitialPayment + _taxes;
+
+
+        // 1. Дефинираме границите (от 0% до 100%)
+        double min = 0;
+        double max = 1.0;
+
+        // 2. Итерираме, докато не стесним интервала достатъчно
+        while ((max - min) > 0.00001)
+        {
+            // Намираме средата
+            APR = (min + max) / 2;
+            
+            // Изчисляваме ГПР
+            presentValueOfRepayments = CalculateRepayments(APR);
+
+            // 3. Проверяваме накъде да стесним
+            if (presentValueOfRepayments > presentValueОfDrawdowns)
             {
-                presentValueOfRepayments += (_leasingInputModel.MonthlyPayment) / System.Math.Pow(1 + APR, i/12.0);
+                // Сумата е твърде голяма -> Лихвата е твърде малка.
+                min = APR;
+            }
+            else
+            {
+                // Сумата е твърде малка -> Лихвата е твърде голяма.
+                max = APR;
             }
         }
 
         _apr = APR * 100.00;
 
+    }
+
+    /// <summary>
+    /// Метод, който изчислява дясната стана на уравнението (сумата на погасителните вноски и разходи)
+    /// </summary>
+    /// <param name="APR">Примерна стойност на ГПР</param>
+    /// <returns>Сумата на погасителните вноски и разходи</returns>
+    private double CalculateRepayments(double APR)
+    {
+        double presentValueOfRepayments = _taxes + _leasingInputModel.InitialPayment;
+        for (int i = 1; i <= _leasingInputModel.LeasingPeriodInMonths; i++)
+        {
+            presentValueOfRepayments += (_leasingInputModel.MonthlyPayment) / System.Math.Pow(1 + APR, i / 12.0);
+        }
+
+        return presentValueOfRepayments;
     }
 
 }
