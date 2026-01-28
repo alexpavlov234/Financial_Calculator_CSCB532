@@ -7,33 +7,48 @@
     <div class="row mb-3">
         <div class="col-6">
             <label class="form-label">Цена на стоката с ДДС</label>
-            <InputNumber class="form-control" TValue="int"
-                         @bind-Value="_leasingInputModel.StockPriceWithVat"></InputNumber>
+            <input type="number" class="form-control"
+                   @bind="_leasingInputModel.StockPriceWithVat"
+                   min="@LeasingInputModel.StockPriceMin"
+                   max="@LeasingInputModel.StockPriceMax"
+                   step="1"/>
         </div>
         <div class="col-6">
             <label class="form-label">Първоначална вноска</label>
-            <InputNumber class="form-control" TValue="int"
-                         @bind-Value="_leasingInputModel.InitialPayment"></InputNumber>
+            <input type="number" class="form-control"
+                   @bind="_leasingInputModel.InitialPayment"
+                   min="@LeasingInputModel.InitialPaymentMin"
+                   max="@LeasingInputModel.InitialPaymentMax"
+                   step="1"/>
         </div>
     </div>
     <div class="row mb-3">
         <div class="col-6">
             <label class="form-label">Срок на лизинга в месеци</label>
-            <InputNumber class="form-control" TValue="int"
-                         @bind-Value="_leasingInputModel.LeasingPeriodInMonths"></InputNumber>
+            <input type="number" class="form-control"
+                   @bind="_leasingInputModel.LeasingPeriodInMonths"
+                   min="@LeasingInputModel.LeasingPeriodMin"
+                   max="@LeasingInputModel.LeasingPeriodMax"
+                   step="1"/>
         </div>
         <div class="col-6">
             <label class="form-label">Месечна вноска</label>
-            <InputNumber class="form-control" TValue="int"
-                         @bind-Value="_leasingInputModel.MonthlyPayment"></InputNumber>
+            <input type="number" class="form-control"
+                   @bind="_leasingInputModel.MonthlyPayment"
+                   min="@LeasingInputModel.MonthlyPaymentMin"
+                   max="@LeasingInputModel.MonthlyPaymentMax"
+                   step="1"/>
         </div>
     </div>
     <div class="row mb-3">
         <div class="col-6">
             <label class="form-label">Първоначална такса за обработка</label>
             <div class="input-group mb-3">
-                <InputNumber class="form-control" TValue="int"
-                             @bind-Value="_leasingInputModel.InitialProcessingFee"></InputNumber>
+                <input type="number" class="form-control"
+                       @bind="_leasingInputModel.InitialProcessingFee"
+                       min="@LeasingInputModel.ProcessingFeeMin"
+                       max="@LeasingInputModel.ProcessingFeeMax"
+                       step="1"/>
 
                 <InputSelect class="form-select" @bind-Value="_leasingInputModel.InitialProcessingFeeUnit">
                     <option value="@Unit.Leva">лв.</option>
@@ -50,7 +65,7 @@
 
 </EditForm>
 
-@if (_apr != 0)
+@if (_apr != null)
 {
     <table class="table table-bordered">
         <tr>
@@ -72,9 +87,11 @@
 
 @code {
     private LeasingInputModel _leasingInputModel = new LeasingInputModel();
-    double _apr = 0;
-    double _totalPaidWithTaxes = 0;
-    double _taxes = 0;
+    private LeasingCalculatorService _calculatorService = new LeasingCalculatorService();
+
+    decimal? _apr = null;
+    decimal _totalPaidWithTaxes = 0;
+    decimal _taxes = 0;
 
     private void OnValidSubmit(EditContext obj)
     {
@@ -83,54 +100,15 @@
 
     /// <summary>
     /// Метод за изчисляване на ГПР, общо изплатеното от клиента с таксите и самите такси
+    /// Използва LeasingCalculatorService за изчисленията
     /// </summary>
     private void Calculate()
     {
-        // В формулата на ГПР това е сумата на всички суми, които банката отпуска
-        // TODO: Да се провери дали да се изважда първоначалната вноска
-        // Тъй като тук кредита се отпуска наведнъж, а не на периоди няма нужда от сумиране чрез цикъл
-        double presentValueОfDrawdowns = _leasingInputModel.StockPriceWithVat;
-        
-        // В формулата на ГПР това е сумата на всички плащания, които клиента прави към банката
-        double presentValueOfRepayments = 0;
-        double APR = 0;
-        
-        // Ако има първоначална такса, изчисляваме колко общо такси са платени, колко общо е платено и добавяме таксите към дясната страна на уравнението
-        if (_leasingInputModel.InitialProcessingFee > 0)
-        {
-            switch (_leasingInputModel.InitialProcessingFeeUnit)
-            {
-                case Unit.Leva:
-                    _taxes = _leasingInputModel.InitialProcessingFee;
-                    presentValueOfRepayments += _taxes;
-                    _totalPaidWithTaxes = _leasingInputModel.MonthlyPayment * _leasingInputModel.LeasingPeriodInMonths + _leasingInputModel.InitialPayment + _taxes;
-                    break;
-                case Unit.Percent:
-                    _taxes = _leasingInputModel.StockPriceWithVat * (_leasingInputModel.InitialProcessingFee / 100.00);
-                    presentValueOfRepayments += _taxes;
-                    _totalPaidWithTaxes = _leasingInputModel.MonthlyPayment * _leasingInputModel.LeasingPeriodInMonths + _leasingInputModel.InitialPayment + _taxes;
-                    break;
-                default:
-                    break;
-            }
-        }
-        
-        // Изчисляваме сумата за дясната страна, докато не намерим точно ГПР. 
-        // TODO: Това е бавно трябва да се оптимизира
-        while (Math.Abs(presentValueОfDrawdowns - presentValueOfRepayments) > 0.01)
-        {
-            presentValueOfRepayments = 0;
-            presentValueOfRepayments += _taxes + _leasingInputModel.InitialPayment;
-            APR += 0.00001;
+        var result = _calculatorService.Calculate(_leasingInputModel);
 
-            for (int i = 1; i <= _leasingInputModel.LeasingPeriodInMonths; i++)
-            {
-                presentValueOfRepayments += (_leasingInputModel.MonthlyPayment) / System.Math.Pow(1 + APR, i/12.0);
-            }
-        }
-
-        _apr = APR * 100.00;
-
+        _apr = result.Apr;
+        _totalPaidWithTaxes = result.TotalPaidWithTaxes;
+        _taxes = result.Taxes;
     }
 
 }

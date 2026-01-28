@@ -1,7 +1,93 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>FinCalc</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-dark">
+            <span class="material-symbols-rounded" style="font-size: 3rem; vertical-align: middle;">calculate</span>
+            FinCalc
+        </h1>
+        <p class="lead text-muted">
+            Професионални инструменти за изчисляване на кредити, лизинг и рефинансиране
+        </p>
+    </div>
 
-Welcome to your new app.
+    <div class="row g-4 justify-content-center">
+        
+        <div class="col-md-6 col-lg-4 d-flex">
+            <div class="card h-100 shadow-sm border w-100 d-flex flex-column">
+                <div class="card-body text-center p-4 d-flex flex-column">
+                    <div class="rounded-circle bg-secondary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 80px; height: 80px;">
+                        <span class="material-symbols-rounded text-dark" style="font-size: 40px;">credit_card</span>
+                    </div>
+                    <h4 class="card-title fw-bold">Кредитен калкулатор</h4>
+                    <p class="card-text text-muted">
+                        Изчислете месечни вноски, ГПР и погасителен план за вашия кредит
+                    </p>
+                    <ul class="list-unstyled text-start small text-muted mb-4">
+                        <li>✓ Анюитетни и намаляващи вноски</li>
+                        <li>✓ Промоционални периоди</li>
+                        <li>✓ Различни видове такси</li>
+                    </ul>
+                    <div class="mt-auto">
+                        <a href="/credit-calculator" class="btn btn-primary btn-lg w-100">
+                            Към калкулатора
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4 d-flex">
+            <div class="card h-100 shadow-sm border w-100 d-flex flex-column">
+                <div class="card-body text-center p-4 d-flex flex-column">
+                    <div class="rounded-circle bg-secondary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 80px; height: 80px;">
+                        <span class="material-symbols-rounded text-dark" style="font-size: 40px;">directions_car</span>
+                    </div>
+                    <h4 class="card-title fw-bold">Лизингов калкулатор</h4>
+                    <p class="card-text text-muted">
+                        Изчислете ГПР и разходи при лизинг на стоки и превозни средства
+                    </p>
+                    <ul class="list-unstyled text-start small text-muted mb-4">
+                        <li>✓ Годишен процентен разход</li>
+                        <li>✓ Общо изплатена сума</li>
+                        <li>✓ Такси за обработка</li>
+                    </ul>
+                    <div class="mt-auto">
+                        <a href="/leasing-calculator" class="btn btn-primary btn-lg w-100">
+                            Към калкулатора
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="col-md-6 col-lg-4 d-flex">
+            <div class="card h-100 shadow-sm border w-100 d-flex flex-column">
+                <div class="card-body text-center p-4 d-flex flex-column">
+                    <div class="rounded-circle bg-secondary bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-3 mx-auto" style="width: 80px; height: 80px;">
+                        <span class="material-symbols-rounded text-dark" style="font-size: 40px;">currency_exchange</span>
+                    </div>
+                    <h4 class="card-title fw-bold">Калкулатор за рефинансиране</h4>
+                    <p class="card-text text-muted">
+                        Изчислете ползата от рефинансиране на съществуващ кредит
+                    </p>
+                    <ul class="list-unstyled text-start small text-muted mb-4">
+                        <li>✓ Сравнение на лихви</li>
+                        <li>✓ Спестявания</li>
+                        <li>✓ Нов погасителен план</li>
+                    </ul>
+                    <div class="mt-auto">
+                        <a href="/refinance_calculator" class="btn btn-primary btn-lg w-100">
+                            Към калкулатора
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
