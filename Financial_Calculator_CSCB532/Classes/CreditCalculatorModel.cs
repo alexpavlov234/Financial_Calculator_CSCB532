@@ -2,6 +2,9 @@
 
 namespace Financial_Calculator_CSCB532.Classes;
 
+/// <summary>
+/// Клас, съдържащ всички нужни полета за имплементацията на калкулатора, както и гетъри и сетъри към тях
+/// </summary>
 public class CalculatorModel
 {
     public decimal LoanAmount { get; set; }
@@ -31,6 +34,9 @@ public class CalculatorModel
     public string OtherMonthlyTaxType { get; set; } = "currency";
 }
 
+/// <summary>
+/// Клас с нужни полета за таблицата с информация, която искаме да се визуализира след натискане на бутона изчисли
+/// </summary>
 public class ScheduleRow
 {
     public int Period { get; set; }
@@ -42,6 +48,9 @@ public class ScheduleRow
     public decimal CashFlow { get; set; } 
 }
 
+/// <summary>
+/// Клас с полета, които ще се визуализират преди таблицата. Съдържа основна информация като месечна вноска, общо заплатена сума и ГПР-то
+/// </summary>
 public class CalculationResult
 {
     public decimal MonthlyPayment { get; set; }

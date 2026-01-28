@@ -191,6 +191,9 @@
 }
 
 @code {
+    /// <summary>
+    /// Метод с данни по подразбиране при зареждане на страницата
+    /// </summary>
     private CalculatorModel Model = new()
     {
         LoanAmount = 1000m, Period = 12, InterestRate = 15m, PaymentType = "annu",
@@ -206,19 +209,24 @@
         MonthlyManagementTax = 0m, MonthlyManagementTaxType = "currency",
         OtherMonthlyTax = 0m, OtherMonthlyTaxType = "currency"
     };
-
+    
     private CalculationResult? Results;
-
+    
+    /// <summary>
+    /// Метод за преминаване от един режим на месечни вноски към друг
+    /// </summary>
     private void Calculate()
     {
-        var engine = new CreditCalculatorEngine(Model);
+        var engine = new CreditCalculatorEngineService(Model);
 
         Results = Model.PaymentType == "redu"
             ? engine.CalculateReducing()
             : engine.CalculateFull(); 
+        // презарежда потребителския интерфейс, за да се промени стойността на начина на плащане от едното към другото
         StateHasChanged();
     }
     
+    // изписва текущата дата на използване на калкулатора
     private string GetDate(int period)
     {
         return DateTime.Today.AddMonths(period).ToString("dd.MM.yy");
