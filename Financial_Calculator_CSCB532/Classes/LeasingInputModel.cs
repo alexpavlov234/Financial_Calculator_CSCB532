@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.Components;
 
 namespace Financial_Calculator_CSCB532.Classes
 {
-    public class LeasingInputModel
+    /// <summary>
+    /// Входен модел за изчисления по лизинг
+    /// </summary>
+    public class LeasingInputModel : IValidatableObject
     {
         #region Validation Constants
         
@@ -68,5 +71,48 @@ namespace Financial_Calculator_CSCB532.Classes
         /// Мерна единица на първоначалната такса за обработка
         /// </summary>
         public Unit InitialProcessingFeeUnit { get; set; } = Unit.Leva;
+
+        /// <summary>
+        /// Допълнителни валидaции между полетата.
+        /// </summary>
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (InitialPayment > StockPriceWithVat)
+            {
+                yield return new ValidationResult(
+                    "Първоначалната вноска не може да е по-голяма от цената на стоката.",
+                    new[] { nameof(InitialPayment), nameof(StockPriceWithVat) });
+            }
+
+            if (LeasingPeriodInMonths > 0 && MonthlyPayment <= 0)
+            {
+                yield return new ValidationResult(
+                    "Месечната вноска трябва да е по-голяма от 0 при зададен срок на лизинга.",
+                    new[] { nameof(MonthlyPayment), nameof(LeasingPeriodInMonths) });
+            }
+
+            if (InitialProcessingFeeUnit == Unit.Percent &&
+                (InitialProcessingFee < 0 || InitialProcessingFee > 100))
+            {
+                yield return new ValidationResult(
+                    "Процентната такса за обработка трябва да е между 0 и 100.",
+                    new[] { nameof(InitialProcessingFee), nameof(InitialProcessingFeeUnit) });
+            }
+
+            if (InitialProcessingFeeUnit == Unit.Leva &&
+                InitialProcessingFee > StockPriceWithVat)
+            {
+                yield return new ValidationResult(
+                    "Таксата за обработка не може да е по-голяма от цената на стоката.",
+                    new[] { nameof(InitialProcessingFee), nameof(StockPriceWithVat) });
+            }
+
+            if ((StockPriceWithVat - InitialPayment) <= 0)
+            {
+                yield return new ValidationResult(
+                    "Сумата за финансиране трябва да е по-голяма от 0.",
+                    new[] { nameof(StockPriceWithVat), nameof(InitialPayment) });
+            }
+        }
     }
 }

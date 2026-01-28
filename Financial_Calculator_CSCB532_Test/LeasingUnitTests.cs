@@ -332,13 +332,103 @@ public class LeasingCalculatorServiceTests
             StockPriceWithVat = LeasingInputModel.StockPriceMin,
             InitialPayment = LeasingInputModel.InitialPaymentMin,
             LeasingPeriodInMonths = LeasingInputModel.LeasingPeriodMin,
-            MonthlyPayment = LeasingInputModel.MonthlyPaymentMin,
+            MonthlyPayment = 1,
             InitialProcessingFee = LeasingInputModel.ProcessingFeeMin
         };
 
         var results = ValidateModel(model);
 
         Assert.Empty(results);
+    }
+
+    [Fact]
+    public void LeasingInputModel_Validation_FailsWhenMonthlyPaymentIsZeroWithLeasingPeriod()
+    {
+        var model = new LeasingInputModel
+        {
+            StockPriceWithVat = 1000,
+            InitialPayment = 100,
+            LeasingPeriodInMonths = 12,
+            MonthlyPayment = 0,
+            InitialProcessingFee = 0,
+            InitialProcessingFeeUnit = Unit.Leva
+        };
+
+        var results = ValidateModel(model);
+
+        Assert.NotEmpty(results);
+    }
+
+    [Fact]
+    public void LeasingInputModel_Validation_FailsWhenInitialPaymentExceedsStockPrice()
+    {
+        var model = new LeasingInputModel
+        {
+            StockPriceWithVat = 1000,
+            InitialPayment = 1500,
+            LeasingPeriodInMonths = 12,
+            MonthlyPayment = 100,
+            InitialProcessingFee = 0,
+            InitialProcessingFeeUnit = Unit.Leva
+        };
+
+        var results = ValidateModel(model);
+
+        Assert.NotEmpty(results);
+    }
+
+    [Fact]
+    public void LeasingInputModel_Validation_FailsWhenProcessingFeePercentIsAbove100()
+    {
+        var model = new LeasingInputModel
+        {
+            StockPriceWithVat = 1000,
+            InitialPayment = 100,
+            LeasingPeriodInMonths = 12,
+            MonthlyPayment = 100,
+            InitialProcessingFee = 101,
+            InitialProcessingFeeUnit = Unit.Percent
+        };
+
+        var results = ValidateModel(model);
+
+        Assert.NotEmpty(results);
+    }
+
+    [Fact]
+    public void LeasingInputModel_Validation_FailsWhenProcessingFeeInLevaExceedsStockPrice()
+    {
+        var model = new LeasingInputModel
+        {
+            StockPriceWithVat = 1000,
+            InitialPayment = 100,
+            LeasingPeriodInMonths = 12,
+            MonthlyPayment = 100,
+            InitialProcessingFee = 1500,
+            InitialProcessingFeeUnit = Unit.Leva
+        };
+
+        var results = ValidateModel(model);
+
+        Assert.NotEmpty(results);
+    }
+
+    [Fact]
+    public void LeasingInputModel_Validation_FailsWhenFinancedAmountIsZeroOrLess()
+    {
+        var model = new LeasingInputModel
+        {
+            StockPriceWithVat = 1000,
+            InitialPayment = 1000,
+            LeasingPeriodInMonths = 12,
+            MonthlyPayment = 100,
+            InitialProcessingFee = 0,
+            InitialProcessingFeeUnit = Unit.Leva
+        };
+
+        var results = ValidateModel(model);
+
+        Assert.NotEmpty(results);
     }
 
     [Fact]
