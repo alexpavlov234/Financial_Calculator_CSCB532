@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Financial_Calculator_CSCB532.Classes;
+
 
 namespace Financial_Calculator_CSCB532;
 
@@ -15,6 +17,7 @@ public class Program
         {
             BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
         });
+        builder.Services.AddScoped<RefinanceCalculatorService>();
 
         await builder.Build().RunAsync();
     }

@@ -1,203 +1,138 @@
 ﻿@page "/refinance_calculator"
+@using Financial_Calculator_CSCB532.Classes
+@using Microsoft.AspNetCore.Components.Forms
+@inject RefinanceCalculatorService Calculator
 
-<PageTitle>Refinance calculator</PageTitle>
+<PageTitle>Калкулатор за рефинансиране на кредит</PageTitle>
 
-<h1>Калкулатор за рефинансиране на кредит</h1>
+<h1 class="mb-4">Калкулатор за рефинансиране на кредит</h1>
 
-@if (!string.IsNullOrWhiteSpace(ErrorMessage))
-{
-    <p style="color:red">@ErrorMessage</p>
-}
-
-<h2>Current loan</h2>
-
-<div>
-    <label>Current loan amount: </label>
-    <input type="number" @bind="CurrentLoanAmount" step="0.01" />
-</div>
-
-<div>
-    <label>Interest rate (%): </label>
-    <input type="number" @bind="CurrentInterestRatePercent" step="0.01" />
-</div>
-
-<div>
-    <label>Current term (months): </label>
-    <input type="number" @bind="CurrentTermMonths" />
-</div>
-
-<div>
-    <label>Origination year: </label>
-    <input type="number" @bind="OriginationYear" />
-</div>
-
-<h2>New loan</h2>
-
-<div>
-    <label>New loan amount: </label>
-    <input type="number" @bind="NewLoanAmount" step="0.01" />
-</div>
-
-<div>
-    <label>New interest rate (%): </label>
-    <input type="number" @bind="NewInterestRatePercent" step="0.01" />
-</div>
-
-<div>
-    <label>New term (months): </label>
-    <input type="number" @bind="NewTermMonths" />
-</div>
-
-<div>
-    <label>Refinance fees (costs): </label>
-    <input type="number" @bind="RefinanceFees" step="0.01" />
-</div>
-
-<br />
-<button @onclick="Calculate">Calculate</button>
-
-@if (IsCalculated)
-{
-    <h2>Results</h2>
-
-    <p>Old payment: @OldPayment.ToString("0.00")</p>
-    <p>New payment: @NewPayment.ToString("0.00")</p>
-    <p>Monthly savings: @MonthlySavings.ToString("0.00")</p>
-    <p>Costs (refinance fees): @RefinanceFeesResult.ToString("0.00")</p>
-    <p>Break even: @BreakEvenMonths months</p>
-
-    <p>Elapsed months (from origination year): @ElapsedMonths</p>
-    <p>Remaining months (current loan): @RemainingMonths</p>
-
-    <p><strong>Lifetime savings:</strong> @LifetimeSavings.ToString("0.00")</p>
-}
-
-@code
-{
+<EditForm EditContext="_editContext" OnSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
     
-    // -------------------------
-    // Zillow inputs (nullable => empty fields)
-    // -------------------------
-    private decimal? CurrentLoanAmount { get; set; }
-    private decimal? CurrentInterestRatePercent { get; set; }
-    private int? CurrentTermMonths { get; set; }
-    private int? OriginationYear { get; set; }
+    <ValidationSummary />
 
-    private decimal? NewLoanAmount { get; set; }
-    private decimal? NewInterestRatePercent { get; set; }
-    private int? NewTermMonths { get; set; }
-
-    private decimal? RefinanceFees { get; set; }
-
-    // -------------------------
-    // Outputs
-    // -------------------------
-    private bool IsCalculated { get; set; }
-    private string? ErrorMessage { get; set; }
-
-    private decimal OldPayment { get; set; }
-    private decimal NewPayment { get; set; }
-    private decimal MonthlySavings { get; set; }
-    private int BreakEvenMonths { get; set; }
-    private decimal RefinanceFeesResult { get; set; }
-    private decimal LifetimeSavings { get; set; }
-
-    private int ElapsedMonths { get; set; }
-    private int RemainingMonths { get; set; }
-
-    private void Calculate()
+    @if (!string.IsNullOrWhiteSpace(_calcError))
     {
-        IsCalculated = false;
-        ErrorMessage = null;
-
-        // 1) Required fields
-        if (CurrentLoanAmount == null ||
-            CurrentInterestRatePercent == null ||
-            CurrentTermMonths == null ||
-            OriginationYear == null ||
-            NewLoanAmount == null ||
-            NewInterestRatePercent == null ||
-            NewTermMonths == null ||
-            RefinanceFees == null)
-        {
-            ErrorMessage = "Please fill in all fields.";
-            return;
-        }
-
-        // 2) Basic validation
-        if (CurrentLoanAmount <= 0 || NewLoanAmount <= 0)
-        {
-            ErrorMessage = "Loan amounts must be > 0.";
-            return;
-        }
-
-        if (CurrentTermMonths <= 0 || NewTermMonths <= 0)
-        {
-            ErrorMessage = "Terms must be > 0 months.";
-            return;
-        }
-
-        if (CurrentInterestRatePercent < 0 || NewInterestRatePercent < 0)
-        {
-            ErrorMessage = "Interest rates cannot be negative.";
-            return;
-        }
-
-        int currentYear = DateTime.Now.Year;
-
-        // 3) elapsedMonths from year only
-        ElapsedMonths = (currentYear - OriginationYear.Value) * 12;
-        if (ElapsedMonths < 0) ElapsedMonths = 0;
-
-        // 4) remaining months in current loan
-        RemainingMonths = CurrentTermMonths.Value - ElapsedMonths;
-        if (RemainingMonths < 0) RemainingMonths = 0;
-        if (RemainingMonths > CurrentTermMonths.Value) RemainingMonths = CurrentTermMonths.Value;
-
-        // 5) Monthly payments (annuity)
-        OldPayment = ComputeAnnuityPayment(
-            CurrentLoanAmount.Value,
-            CurrentInterestRatePercent.Value,
-            CurrentTermMonths.Value
-        );
-
-        NewPayment = ComputeAnnuityPayment(
-            NewLoanAmount.Value,
-            NewInterestRatePercent.Value,
-            NewTermMonths.Value
-        );
-        
-        MonthlySavings = OldPayment - NewPayment;
-        RefinanceFeesResult = RefinanceFees.Value;
-
-        // Break-even (ceil(costs / monthlySavings)), only if savings > 0
-        if (MonthlySavings > 0 && RefinanceFeesResult > 0)
-        {
-            BreakEvenMonths = (int)Math.Ceiling((double)(RefinanceFeesResult / MonthlySavings));
-        }
-        else
-        {
-            BreakEvenMonths = 0;
-        }
-
-        // Lifetime savings
-        // LifetimeSavings = MonthlySavings * RemainingMonths - Costs
-        LifetimeSavings = (MonthlySavings * RemainingMonths) - RefinanceFeesResult;
-
-        IsCalculated = true;
+        <p>@_calcError</p>
     }
 
-    private static decimal ComputeAnnuityPayment(decimal principal, decimal annualRatePercent, int months)
-    {
-        if (months <= 0) return 0m;
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Текущ кредит</h2>
 
-        double r = (double)(annualRatePercent / 100m / 12m);
-        if (r == 0) return principal / months;
+                    <div class="mb-3">
+                        <label class="form-label">Сума на кредита</label>
+                        <InputNumber class="form-control" @bind-Value="_model.CurrentLoanAmount" />
+                    </div>
 
-        double pow = Math.Pow(1 + r, months);
-        double factor = r * pow / (pow - 1);
+                    <div class="mb-3">
+                        <label class="form-label">Лихва (%)</label>
+                        <InputNumber class="form-control" @bind-Value="_model.CurrentInterestRatePercent" />
+                    </div>
 
-        return principal * (decimal)factor;
-    }
+                    <div class="mb-3">
+                        <label class="form-label">Срок (месеци)</label>
+                        <InputNumber class="form-control" @bind-Value="_model.CurrentTermMonths" />
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Година на отпускане</label>
+                        <InputNumber class="form-control" @bind-Value="_model.OriginationYear" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Нов кредит</h2>
+
+                    <div class="mb-3">
+                        <label class="form-label">Сума на новия кредит</label>
+                        <InputNumber class="form-control" @bind-Value="_model.NewLoanAmount" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Нова лихва (%)</label>
+                        <InputNumber class="form-control" @bind-Value="_model.NewInterestRatePercent" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Нов срок (месеци)</label>
+                        <InputNumber class="form-control" @bind-Value="_model.NewTermMonths" />
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Такси за рефинансиране</label>
+                        <InputNumber class="form-control" @bind-Value="_model.RefinanceFees" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <input type="submit" value="Изчисли" class="btn btn-primary" />
+        </div>
+    </div>
+</EditForm>
+
+@if (_result is not null)
+{
+    <hr class="my-4" />
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Резултати</h2>
+
+            <div class="row">
+                <div class="col-12 col-md-6">
+                    <p><strong>Месечна вноска (текущ кредит):</strong> @_result.OldPayment.ToString("0.00")</p>
+                    <p><strong>Месечна вноска (нов кредит):</strong> @_result.NewPayment.ToString("0.00")</p>
+                    <p><strong>Месечно спестяване:</strong> @_result.MonthlySavings.ToString("0.00")</p>
+                    <p><strong>Такси:</strong> @_result.RefinanceFees.ToString("0.00")</p>
+                </div>
+                <div class="col-12 col-md-6">
+                    <p><strong>Период на възвърщаемост:</strong> @_result.BreakEvenMonths месеца</p>
+                    <p><strong>Изминали месеци:</strong> @_result.ElapsedMonths</p>
+                    <p><strong>Оставащи месеци:</strong> @_result.RemainingMonths</p>
+                    <p><strong>Общо спестяване:</strong> @_result.LifetimeSavings.ToString("0.00")</p>
+                </div>
+            </div>
+        </div>
+    </div>
 }
 
+@code {
+    private readonly RefinanceInputModel _model = new();
+    private EditContext _editContext = default!;
+
+    private RefinanceResult? _result;
+    private string? _calcError;
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+    }
+
+    private void HandleSubmit()
+    {
+        _calcError = null;
+        _result = null;
+        
+        var isValid = _editContext.Validate();
+        if (!isValid) return;
+
+        try
+        {
+            _result = Calculator.Calculate(_model, DateTime.Now.Year);
+        }
+        catch (Exception ex)
+        {
+            _calcError = ex.Message;
+        }
+    }
+}
