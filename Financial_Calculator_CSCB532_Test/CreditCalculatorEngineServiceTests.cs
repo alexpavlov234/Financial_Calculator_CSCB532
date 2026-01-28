@@ -2,7 +2,7 @@
 
 namespace Financial_Calculator_CSCB532_Test;
 
-public class CreditCalculatorEngineTests
+public class CreditCalculatorEngineServiceTests
 {
     [Fact]
     public void CalculateFull_BasicAnnuity_ReturnsCorrectMonthlyPayment()
@@ -14,7 +14,7 @@ public class CreditCalculatorEngineTests
             InterestRate = 12m,
             PaymentType = "annu"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -32,7 +32,7 @@ public class CreditCalculatorEngineTests
             Period = 12, 
             InterestRate = 0m 
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -49,7 +49,7 @@ public class CreditCalculatorEngineTests
             InterestRate = 0m,
             PaymentType = "redu"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateReducing();
 
@@ -68,7 +68,7 @@ public class CreditCalculatorEngineTests
             InterestRate = 12m,
             PaymentType = "redu"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateReducing();
 
@@ -90,7 +90,7 @@ public class CreditCalculatorEngineTests
             ApplicationTax = 1m,
             ApplicationTaxType = "percent"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -108,7 +108,7 @@ public class CreditCalculatorEngineTests
             ApplicationTax = 50m,
             ApplicationTaxType = "currency"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -130,7 +130,7 @@ public class CreditCalculatorEngineTests
             OtherInitialTax = 0.5m,
             OtherInitialTaxType = "percent"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -148,7 +148,7 @@ public class CreditCalculatorEngineTests
             MonthlyManagementTax = 5m,
             MonthlyManagementTaxType = "currency"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -168,7 +168,7 @@ public class CreditCalculatorEngineTests
             InterestRate = 12m,
             GratisPeriod = 3
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -188,7 +188,7 @@ public class CreditCalculatorEngineTests
             InterestRate = 12m,
             GratisPeriod = 12
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -210,7 +210,7 @@ public class CreditCalculatorEngineTests
             DiscountPeriod = 3,
             DiscountInterest = 6m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -231,7 +231,7 @@ public class CreditCalculatorEngineTests
             DiscountPeriod = 3,
             DiscountInterest = 9m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -252,7 +252,7 @@ public class CreditCalculatorEngineTests
             ApplicationTax = 1m,
             ApplicationTaxType = "percent"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -268,7 +268,7 @@ public class CreditCalculatorEngineTests
             Period = 360, 
             InterestRate = 4.5m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -285,7 +285,7 @@ public class CreditCalculatorEngineTests
             Period = 12, 
             InterestRate = 50m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -303,7 +303,7 @@ public class CreditCalculatorEngineTests
             Period = 24, 
             InterestRate = 8m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -322,7 +322,7 @@ public class CreditCalculatorEngineTests
             Period = 12, 
             InterestRate = 12m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -346,7 +346,7 @@ public class CreditCalculatorEngineTests
             OtherYearlyTax = 0.5m,
             OtherYearlyTaxType = "percent"
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -371,7 +371,7 @@ public class CreditCalculatorEngineTests
             DiscountPeriod = 5,
             DiscountInterest = 3m
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateFull();
 
@@ -397,7 +397,7 @@ public class CreditCalculatorEngineTests
             PaymentType = "redu",
             GratisPeriod = 3
         };
-        var engine = new CreditCalculatorEngine(model);
+        var engine = new CreditCalculatorEngineService(model);
 
         var result = engine.CalculateReducing();
 
