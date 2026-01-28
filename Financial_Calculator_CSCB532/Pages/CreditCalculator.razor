@@ -221,9 +221,6 @@
     
     private string GetDate(int period)
     {
-        if (period == 0) return "07.01.26";
-        var startDate = new DateTime(2026, 1, 7);
-        var paymentDate = startDate.AddMonths(period);
-        return paymentDate.ToString("dd.MM.yy");
+        return DateTime.Today.AddMonths(period).ToString("dd.MM.yy");
     }
 }
