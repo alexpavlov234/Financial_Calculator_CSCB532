@@ -59,10 +59,17 @@ namespace Financial_Calculator_CSCB532.Classes
         private decimal CalculateApr(LeasingInputModel model, decimal taxes)
         {
             decimal presentValueOfDrawdowns = model.StockPriceWithVat;
-            decimal min = 0;
-            // TODO: Да проверя горната граница
-            decimal max = 1.0m;
-            decimal apr = 0;
+            decimal min = 0m;
+            decimal max = 1m;
+            decimal apr = 0m;
+            const decimal maxAprRate = 1_000_000_000_000m;
+
+            decimal presentValueOfRepaymentsAtMax = CalculateRepayments(model, max, taxes);
+            while (presentValueOfRepaymentsAtMax > presentValueOfDrawdowns && max < maxAprRate)
+            {
+                max *= 2m;
+                presentValueOfRepaymentsAtMax = CalculateRepayments(model, max, taxes);
+            }
 
             while ((max - min) > 0.00001m)
             {
