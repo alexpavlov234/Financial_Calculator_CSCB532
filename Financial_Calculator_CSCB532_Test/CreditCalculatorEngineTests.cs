@@ -1,7 +1,6 @@
-﻿using Xunit;
-using Financial_Calculator_CSCB532.Classes;
+﻿using Financial_Calculator_CSCB532.Classes;
 
-namespace Financtial_Calculator_CSCB532_Test;
+namespace Financial_Calculator_CSCB532_Test;
 
 public class CreditCalculatorEngineTests
 {

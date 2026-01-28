@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Financial_Calculator_CSCB532", "Financial_Calculator_CSCB532\Financial_Calculator_CSCB532.csproj", "{E0BCDF7D-33B0-4E63-BFCD-28D1A149EFF2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Financtial_Calculator_CSCB532_Test", "Financtial_Calculator_CSCB532_Test\Financtial_Calculator_CSCB532_Test.csproj", "{FBBBAC24-C5D3-45D7-AEC1-9A535E16617C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Financial_Calculator_CSCB532_Test", "Financial_Calculator_CSCB532_Test\Financial_Calculator_CSCB532_Test.csproj", "{FBBBAC24-C5D3-45D7-AEC1-9A535E16617C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

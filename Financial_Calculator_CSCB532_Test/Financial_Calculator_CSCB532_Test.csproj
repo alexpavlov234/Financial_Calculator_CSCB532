@@ -5,6 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
+        <RootNamespace>Financial_Calculator_CSCB532_Test</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
