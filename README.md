@@ -6,7 +6,7 @@ FinCalc is a specialized financial calculator application built for university c
 
 Potential employers can inspect this codebase to see clean software engineering practices. We separated presentation pages from math engines. We wrote extensive xUnit tests. We used numerical methods for real financial indicators.
 
-![FinCalc Demo](path/to/demo.png)
+To be added
 
 ## Core Features
 
